@@ -8,20 +8,21 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 WORKDIR /app
 
-COPY requirements.txt ./
+COPY pyproject.toml uv.lock ./
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv venv /opt/venv && \
-    uv pip install --python /opt/venv/bin/python -r requirements.txt
+    uv sync --frozen --no-dev --no-install-project
 
 
-FROM python:3.13-slim-bookworm AS runner
+FROM python:3.13-slim-bookworm AS backend
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONPATH=/app \
     PATH="/opt/venv/bin:$PATH"
 
+# Install "curl" to make it possible to health-check the container
 RUN DEBIAN_FRONTEND=noninteractive apt-get update && \
     apt-get install -y --no-install-recommends curl ca-certificates && \
     apt-get clean && \
@@ -31,6 +32,7 @@ RUN groupadd --gid 1000 appgroup && \
     useradd --no-create-home --shell /bin/false --uid 1000 --gid 1000 --system appuser
 
 COPY --from=builder --chown=appuser:appgroup /opt/venv /opt/venv
+COPY src/sgr_deep_research /app/sgr_deep_research
 
 WORKDIR /app
 USER appuser:appgroup

@@ -1,16 +1,18 @@
+name: sgr_agent_core
+
 services:
   backend:
     build:
-      context: ../sgr_deep_research/
+      context: ./sgr_deep_research/
       dockerfile: Dockerfile
     container_name: sgr-deep-research-backend
     restart: unless-stopped
     ports:
       - "${BACKEND_PORT:-8010}:8010"
     volumes:
-      - ../config.yaml:/app/config.yaml:ro
-      - ../agents.yaml:/app/agents.yaml:ro
-      - ../sgr_deep_research/logging_config.yaml:/app/logging_config.yaml:ro
+      - ./sgr_deep_research/config.yaml:/app/config.yaml:ro
+      - ./sgr_deep_research/agents.yaml:/app/agents.yaml:ro
+      - ./sgr_deep_research/logging_config.yaml:/app/logging_config.yaml:ro
       - ../logs:/app/logs
       - ../reports:/app/reports
     healthcheck:
